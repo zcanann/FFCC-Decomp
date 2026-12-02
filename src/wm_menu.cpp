@@ -7992,6 +7992,7 @@ void CMenuPcs::CalcMainMenuSub()
 #endif
 	int i;
 	WmWorldObjInfo* panel;
+	int j;
 	int n;
 	const unsigned short btn = Pad.GetButtonDown(0);
 
@@ -8108,7 +8109,7 @@ void CMenuPcs::CalcMainMenuSub()
 		rotZSel = 0.01745329238474369f * selectedRotZ;
 		rotYSel = 0.01745329238474369f * selectedRotY;
 		panel = worldObj;
-		for (i = 0; i < 5; i++, panel++) {
+		for (i = 0, j = 0; i < 5; j++, panel++, i++) {
 			if (!(((m_wmWorldState->m_mainState > 0) && (m_wmWorldState->m_mainState < 4)) || i == 1)) {
 				continue;
 			}
@@ -8187,9 +8188,9 @@ void CMenuPcs::CalcMainMenuSub()
 				PSMTXConcat(workMtx, modelMtx, modelMtx);
 			}
 
-			s_MMenuPos[i].x = modelPos.x;
-			s_MMenuPos[i].y = static_cast<float>(static_cast<double>(modelPos.y) + 2.0);
-			s_MMenuPos[i].z = modelPos.z;
+			s_MMenuPos[j].x = modelPos.x;
+			s_MMenuPos[j].y = static_cast<float>(static_cast<double>(modelPos.y) + 2.0);
+			s_MMenuPos[j].z = modelPos.z;
 			PSMTXTransApply(modelMtx, workMtx, FLOAT_803313dc, FLOAT_803313dc, modelPos.z);
 			PSMTXScaleApply(workMtx, modelMtx, panel->m_transform.m_scale.x,
 			                panel->m_transform.m_scale.y, panel->m_transform.m_scale.z);
@@ -8204,16 +8205,16 @@ void CMenuPcs::CalcMainMenuSub()
 
 			if (m_wmWorldState->m_nextMenuMode != -1 && i == 1 &&
 			    m_wmWorldState->m_cardChannel == 1 && m_wmWorldState->m_mainState != 2) {
-				float d1;
-				float d0 = -modelMtx[0][3] * (static_cast<double>(n) / 20.0);
-				d0 = d0 * (static_cast<double>(n) / 20.0);
-				modelMtx[0][3] += d0;
-				d1 = -0.2 - modelMtx[1][3] * (static_cast<double>(n) / 20.0);
-				d1 = d1 * (static_cast<double>(n) / 20.0);
-				modelMtx[1][3] += d1;
-				float d2 = 51.5 - modelMtx[2][3];
-				d2 = d2 * (static_cast<double>(n) / 20.0);
-				modelMtx[2][3] += d2;
+				float d;
+				d = -modelMtx[0][3] * (static_cast<double>(n) / 20.0);
+				d = d * (static_cast<double>(n) / 20.0);
+				modelMtx[0][3] += d;
+				d = -0.2 - modelMtx[1][3] * (static_cast<double>(n) / 20.0);
+				d = d * (static_cast<double>(n) / 20.0);
+				modelMtx[1][3] += d;
+				d = 51.5 - modelMtx[2][3];
+				d = d * (static_cast<double>(n) / 20.0);
+				modelMtx[2][3] += d;
 			}
 
 			if (m_wmWorldState->m_nextMenuMode != -1 && m_wmWorldState->m_cardChannel == i &&

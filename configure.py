@@ -638,7 +638,7 @@ config.libs = [
             Object(MatchingFor("GCCP01", "GCCE01", "GCCJGC"), "pppConstrainCameraForLoc.cpp"),
             Object(MatchingFor("GCCP01", "GCCE01", "GCCJGC"), "pppCorona.cpp"),
             Object(MatchingFor("GCCJGC"), "pppCrystal.cpp", extra_cflags=["-str reuse,readonly", "-inline auto,deferred"]),
-            Object(Matching, "pppCrystal2.cpp", extra_cflags=["-str reuse,readonly", "-inline auto,deferred"]),
+            Object(MatchingFor("GCCP01", "GCCE01", "GCCJGC"), "pppCrystal2.cpp", extra_cflags=["-str reuse,readonly", "-inline auto,deferred"]),
             Object(MatchingFor("GCCP01", "GCCE01", "GCCJGC"), "pppDrawMatrix.cpp"),
             Object(MatchingFor("GCCP01", "GCCE01", "GCCJGC"), "pppDrawMatrixFront.cpp"),
             Object(MatchingFor("GCCP01", "GCCE01", "GCCJGC"), "pppDrawMatrixFrontLnr.cpp"),

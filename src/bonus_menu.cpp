@@ -3320,7 +3320,7 @@ inline void CMenuPcs::DrawSelectCloseAnim()
  * JP Address: TODO
  * JP Size: TODO
  */
-inline void CMenuPcs::DrawBonusCnt(CMenuPcs::Sprt2* sprite, int value)
+void CMenuPcs::DrawBonusCnt(CMenuPcs::Sprt2* sprite, int value)
 {
 	int digitIndex;
 	int digits[3];
@@ -3497,7 +3497,7 @@ void CMenuPcs::DrawArtiBase(CMenuPcs::Sprt2* sprt, float alpha)
  * JP Address: TODO
  * JP Size: TODO
  */
-inline void CMenuPcs::DrawBonusChkMark(float artiAlpha)
+void CMenuPcs::DrawBonusChkMark(float artiAlpha)
 {
 	if (!((double)artiAlpha <= 0.0)) {
 		_GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_AND);
@@ -3511,10 +3511,10 @@ inline void CMenuPcs::DrawBonusChkMark(float artiAlpha)
 		MenuPcs.SetTexture(static_cast<CMenuPcs::TEX>(kBonusCheckMarkTexture));
 
 		int i;
+		int selection;
 		unsigned int activeMask = 0;
 		for (i = 0; i < s_Rinfo->m_partyCount; i++) {
-			int selection = s_Rinfo->m_party[i].m_selectedSlot;
-			if (selection >= 0) {
+			if ((selection = s_Rinfo->m_party[i].m_selectedSlot) >= 0) {
 				activeMask |= 1 << selection;
 			}
 		}

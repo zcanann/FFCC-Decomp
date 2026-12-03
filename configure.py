@@ -1477,10 +1477,12 @@ config.custom_build_steps = {
         {
             "outputs": [_compilers_dir / PAL_GAME_COMPILER / "mwcceppc.exe"],
             "rule": "patch_compiler_ffcc5",
-            "implicit": [
-                _compilers_dir / "GC/2.5" / "mwcceppc.exe",
-                Path("tools") / "patch_compiler_ffcc5.py",
-            ],
+            "implicit": [Path("tools") / "patch_compiler_ffcc5.py"]
+            + (
+                [_compilers_dir]
+                if config.compilers_path is None
+                else [_compilers_dir / "GC/2.5" / "mwcceppc.exe"]
+            ),
         },
         {
             "outputs": [_compilers_dir / JP_GAME_COMPILER / "mwcceppc.exe"],

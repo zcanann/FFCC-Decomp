@@ -2502,6 +2502,8 @@ void CMenuPcs::DrawSelectOpenAnim()
 	}
 
 	CFont* font;
+	float cursorX;
+	float cursorY;
 	int doubleCount;
 	int modelIndex;
 	int textIndex;
@@ -2666,8 +2668,8 @@ void CMenuPcs::DrawSelectOpenAnim()
 		font->DrawInit();
 		font->SetColor(CColor(0xFF, 0xFF, 0xFF, 0xFF));
 
-		float centerY = (float)((double)sprite->y + (double)(float)sprite->h / 2.0);
 		float centerX = (float)((double)sprite->x + (double)(float)sprite->w / 2.0);
+		float centerY = (float)((double)sprite->y + (double)(float)sprite->h / 2.0);
 		idx = (int)s_Rinfo->m_artifacts[this->m_bonusState->m_selection];
 		char* title = Game.GetShortItemName(idx);
 		float titleW = font->GetWidth(title);
@@ -2732,12 +2734,12 @@ void CMenuPcs::DrawSelectOpenAnim()
 		DrawMcWinMess(0x18, 1);
 		DrawInit();
 #ifdef VERSION_GCCJGC
-		float cursorX = (float)(this->m_menuWindowInfo->x + 32);
+		cursorX = (float)(this->m_menuWindowInfo->x + 32);
 		cursorX += (float)(this->m_bonusState->m_confirmSelection * 80);
-		float cursorY = (float)(this->m_menuWindowInfo->y + 76);
+		cursorY = (float)(this->m_menuWindowInfo->y + 76);
 #else
-		float cursorY = (float)(this->m_menuWindowInfo->y + this->m_menuWindowInfo->height - 0x3e);
-		float cursorX = (float)GetYesNoXPos((int)this->m_bonusState->m_confirmSelection);
+		cursorY = (float)(this->m_menuWindowInfo->y + this->m_menuWindowInfo->height - 0x3e);
+		cursorX = (float)GetYesNoXPos((int)this->m_bonusState->m_confirmSelection);
 #endif
 		DrawCursor((int)cursorX, (int)cursorY, 1.0f);
 	}
@@ -3318,7 +3320,7 @@ inline void CMenuPcs::DrawSelectCloseAnim()
  * JP Address: TODO
  * JP Size: TODO
  */
-inline void CMenuPcs::DrawBonusCnt(CMenuPcs::Sprt2* sprite, int value)
+void CMenuPcs::DrawBonusCnt(CMenuPcs::Sprt2* sprite, int value)
 {
 	int digitIndex;
 	int digits[3];
@@ -3495,7 +3497,7 @@ void CMenuPcs::DrawArtiBase(CMenuPcs::Sprt2* sprt, float alpha)
  * JP Address: TODO
  * JP Size: TODO
  */
-inline void CMenuPcs::DrawBonusChkMark(float artiAlpha)
+void CMenuPcs::DrawBonusChkMark(float artiAlpha)
 {
 	if (!((double)artiAlpha <= 0.0)) {
 		_GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_AND);
@@ -3509,10 +3511,10 @@ inline void CMenuPcs::DrawBonusChkMark(float artiAlpha)
 		MenuPcs.SetTexture(static_cast<CMenuPcs::TEX>(kBonusCheckMarkTexture));
 
 		int i;
+		int selection;
 		unsigned int activeMask = 0;
 		for (i = 0; i < s_Rinfo->m_partyCount; i++) {
-			int selection = s_Rinfo->m_party[i].m_selectedSlot;
-			if (selection >= 0) {
+			if ((selection = s_Rinfo->m_party[i].m_selectedSlot) >= 0) {
 				activeMask |= 1 << selection;
 			}
 		}

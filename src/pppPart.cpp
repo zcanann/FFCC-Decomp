@@ -1335,7 +1335,7 @@ static inline void callInitProg(_pppMngSt* pppMngSt)
  */
 void _pppStartPart(_pppMngSt* pppMngSt, long* pdt, int runControlPrograms)
 {
-	_pppProgSetDef* programSet = (_pppProgSetDef*)(pdt + 6);
+	_pppProgSetDef* const programSet = (_pppProgSetDef*)(pdt + 6);
 	ppvMng = pppMngSt;
 	pppMngSt->m_lifeEnd = (int)pdt[0];
 	pppMngSt->m_mode = (u8)pdt[1];

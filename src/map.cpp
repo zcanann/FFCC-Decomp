@@ -1758,7 +1758,7 @@ void CMapMng::Draw()
                                 stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, 1,
                                 GX_TEVPREV);
                         }
-                        texMtx += 3;
+                        texMtx = (u32)texMtx + 3;
                         stage = static_cast<GXTevStageID>(stage + 1);
                     }
 

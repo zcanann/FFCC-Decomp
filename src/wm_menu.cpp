@@ -6656,10 +6656,12 @@ void CMenuPcs::CalcCharaSelect()
 	int requestCancel;
 	int requestFinalize;
 	int other;
+	u32 confirmed;
 #ifdef VERSION_GCCP01
 	unsigned int confirmedSlotMask;
 #endif
 #ifndef VERSION_GCCJGC
+	WmCharaSelectEntry* selEntry;
 	unsigned int pendingMask;
 #endif
 
@@ -6757,35 +6759,35 @@ void CMenuPcs::CalcCharaSelect()
 			if (Game.m_gameWork.m_menuStageMode != 0) {
 				break;
 			}
-			WmCharaSelectEntry& entry = m_wm.m_charaSelectData[i];
+			selEntry = &m_wm.m_charaSelectData[i];
 
-			if (entry.m_connected == 0) {
+			if (selEntry->m_connected == 0) {
 				GbaQue.ClrCmakeInfo(i);
 #ifdef VERSION_GCCP01
-				if (entry.m_cmakeReady == 1) {
-					entry.m_cmakeReady = 0;
-				} else if ((pendingMask & (1u << static_cast<unsigned int>(entry.m_currentSlot))) != 0) {
+				if (selEntry->m_cmakeReady == 1) {
+					selEntry->m_cmakeReady = 0;
+				} else if ((pendingMask & (1u << static_cast<unsigned int>(selEntry->m_currentSlot))) != 0) {
 					continue;
 				}
 #else
-				if ((pendingMask & (1u << static_cast<unsigned int>(entry.m_currentSlot))) != 0) {
+				if ((pendingMask & (1u << static_cast<unsigned int>(selEntry->m_currentSlot))) != 0) {
 					continue;
 				}
 #endif
 
-				const int slot = entry.m_currentSlot;
+				const int slot = selEntry->m_currentSlot;
 				const int handleIdx = slot + 0x20;
 				if (Game.m_caravanWorkArr[slot].m_shopState == 0 &&
 				    m_wm.m_handles[handleIdx]->IsModelLoaded(1) &&
 				    m_wm.m_handles[handleIdx]->m_charaKind != 3 &&
-				    entry.m_cmakeReady != 1) {
+				    selEntry->m_cmakeReady != 1) {
 					if (static_cast<unsigned int>(System.m_execParam) >= 3) {
 						System.Printf("chan = %d cur = %d\n", i,
-						              static_cast<int>(entry.m_currentSlot));
+						              static_cast<int>(selEntry->m_currentSlot));
 					}
-					ChgModel(entry.m_currentSlot, -1, -1, -1);
+					ChgModel(selEntry->m_currentSlot, -1, -1, -1);
 				}
-			} else if (entry.m_cmakePending == 0 && static_cast<int>(Joybus.GetMType(i)) == 1) {
+			} else if (selEntry->m_cmakePending == 0 && static_cast<int>(Joybus.GetMType(i)) == 1) {
 				Joybus.SetMType(i, 4);
 			}
 		}
@@ -6817,12 +6819,12 @@ void CMenuPcs::CalcCharaSelect()
 		int connectedCount = 0;
 		int readyMask;
 		for (i = readyMask = 0; i < 4; i++) {
-			WmCharaSelectEntry& entry = m_wm.m_charaSelectData[i];
-			if (entry.m_connected != 0) {
-				work = &Game.m_caravanWorkArr[entry.m_currentSlot];
+			if (m_wm.m_charaSelectData[i].m_connected != 0) {
 				readyMask |= 1 << i;
+				work = &Game.m_caravanWorkArr[m_wm.m_charaSelectData[i].m_currentSlot];
 				connectedCount++;
-				if (entry.m_confirmed != 0 && work->m_caravanLocalFlags != 0) {
+				confirmed = m_wm.m_charaSelectData[i].m_confirmed;
+				if (confirmed != 0U && work->m_caravanLocalFlags != 0) {
 					locallyConfirmedCount++;
 				}
 			}

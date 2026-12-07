@@ -7093,8 +7093,14 @@ void CMenuPcs::DrawCharaName()
 	unsigned int activeMask;
 	unsigned int confirmedMask;
 	CFont* font;
-	float y;
+#ifndef VERSION_GCCJGC
+	float scale;
+#endif
 	float xBase;
+#ifdef VERSION_GCCJGC
+	float scale;
+#endif
+	float y;
 	float fade;
 #ifdef VERSION_GCCJGC
 	static const char* STR_TBL[] = {"\x82\xC8\x82\xB5", "\x83\x4C\x83\x83\x83\x89\x83\x81\x83\x43\x83\x4E\x92\x86"};
@@ -7181,21 +7187,21 @@ void CMenuPcs::DrawCharaName()
 			if ((confirmedMask & (1u << slot)) != 0) {
 				const char* const text = reinterpret_cast<const char*>(
 				    Game.m_caravanWorkArr[slot].m_name);
-				float x = 32.0f + static_cast<float>(j * 0x90);
+				xBase = 32.0f + static_cast<float>(j * 0x90);
 				float width = font->GetWidth(text);
-				float scale = FLOAT_803313e8;
+				scale = FLOAT_803313e8;
 				if (width / 2.0 > plateW) {
 					width += 8.0;
 					scale = static_cast<float>(width / 2.0 / plateW);
-					x = static_cast<float>((144.0f - width) / 2.0 + x);
+					xBase = static_cast<float>((144.0f - width) / 2.0 + xBase);
 				} else {
-					x = static_cast<float>((144.0 - 2.0 * plateW) / 2.0 + x);
+					xBase += (144.0 - 2.0 * plateW) / 2.0;
 				}
 				MenuPcs.DrawRect(
-				    0, x, y, 64.0f, 32.0f,
+				    0, xBase, y, 64.0f, 32.0f,
 				                                FLOAT_803313dc, FLOAT_803313dc, scale, FLOAT_803313e8, FLOAT_803313dc);
 				MenuPcs.DrawRect(
-				    8, 64.0f * scale + x, y,
+				    8, 64.0f * scale + xBase, y,
 				                                64.0f, 32.0f, FLOAT_803313dc, FLOAT_803313dc,
 				                                scale, FLOAT_803313e8, FLOAT_803313dc);
 			}
@@ -7273,8 +7279,7 @@ void CMenuPcs::DrawCharaName()
 #endif
 			}
 
-			const float widthDiff = 144.0f - font->GetWidth(text);
-			xBase += widthDiff / 2.0;
+			xBase += (144.0f - font->GetWidth(text)) / 2.0;
 			font->SetPosX(xBase);
 			font->SetPosY(y);
 			font->Draw(text);

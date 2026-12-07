@@ -386,19 +386,19 @@ complete:
  */
 int CCharaPcs::correctLoadAnimAmem()
 {
-    int i;
-    unsigned int nextOffset;
+    unsigned int scanEnd;
     int animSize;
     int j;
-    unsigned int scanEnd;
+    unsigned char* tempBuffer;
     int scanOffset;
-    int compactedSize;
-    int loadAnimCount;
     int chunkLoadCount;
+    int compactedSize;
     int chunkSize;
     int maxEnd;
+    int i;
     int validAnimCount;
-    unsigned char* tempBuffer;
+    int loadAnimCount;
+    unsigned int nextOffset;
 
     if (System.GetErrorLevel() >= 3U) {
         System.Printf("amem anim ガベージコレクション開始。\n");
@@ -439,7 +439,7 @@ int CCharaPcs::correctLoadAnimAmem()
 
         for (j = 0; j < loadAnimCount; j++) {
             CLoadAnim* loadAnim = m_loadAnims[static_cast<unsigned long>(j)];
-            const unsigned int animOffset = static_cast<unsigned int>(loadAnim->m_anim->GetAmemAddress());
+            unsigned int animOffset = static_cast<unsigned int>(loadAnim->m_anim->GetAmemAddress());
             animSize = static_cast<int>(loadAnim->m_anim->GetBankSize());
             if (animOffset < static_cast<unsigned int>(scanOffset)) {
                 continue;
@@ -454,9 +454,10 @@ int CCharaPcs::correctLoadAnimAmem()
             }
             chunkLoadCount++;
 
+            animOffset += reinterpret_cast<unsigned int>(m_amemStage->GetTop());
             Memory.CopyFromAMemorySync(
                 tempBuffer + chunkSize,
-                reinterpret_cast<void*>(animOffset + reinterpret_cast<unsigned int>(m_amemStage->GetTop())),
+                reinterpret_cast<void*>(animOffset),
                 static_cast<unsigned long>(animSize));
 
             loadAnim->m_anim->SetAmemAddress(compactedSize + chunkSize);

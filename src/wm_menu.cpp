@@ -6154,9 +6154,15 @@ inline void CMenuPcs::DrawMainMenuBase(float alpha)
 	MenuPcs.SetTexture(static_cast<CMenuPcs::TEX>(kMainMenuFrameTexture));
 
 	float y = 40.0f;
+#ifndef VERSION_GCCJGC
+	float x;
+	y -= 32.0f;
+	MenuPcs.DrawRect(0, x = 32.0f, y, 288.0f, 184.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f);
+#else
 	float x = 32.0f;
 	y -= x;
 	MenuPcs.DrawRect(0, x, y, 288.0f, 184.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f);
+#endif
 	x += 288.0f;
 	MenuPcs.DrawRect(8, x, y, 288.0f, 184.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f);
 	y += 184.0f;

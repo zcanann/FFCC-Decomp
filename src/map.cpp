@@ -1340,9 +1340,9 @@ int CMapMng::ReadMid(char* mapName)
     CChunkFile chunkFile;
     chunkFile.SetBuf(filePtr);
 
-    CMapObj* mapObjBase;
+    CMapMng* mapObjBase;
     CMapObj* nextMapObj = m_mapObjArray;
-    mapObjBase = g_MapMng.m_mapObjArray;
+    mapObjBase = (CMapMng*)g_MapMng.m_mapObjArray;
     CChunkFile::CChunk chunk;
     while (chunkFile.GetNextChunk(chunk)) {
         switch (chunk.m_id) {
@@ -1389,7 +1389,7 @@ int CMapMng::ReadMid(char* mapName)
                     goto octtreeFound;
                 }
                 nextMapObj++;
-            } while (nextMapObj - mapObjBase < m_mapObjCount);
+            } while (nextMapObj - (CMapObj*)mapObjBase < m_mapObjCount);
             if (static_cast<unsigned int>(System.m_execParam) >= 1) {
                 System.Printf(const_cast<char*>(s_read_mid_ground_error));
             }
@@ -1434,16 +1434,17 @@ int CMapMng::ReadMid(char* mapName)
     }
 
     CMapHit* mapHitArray = g_MapMng.m_mapHitArray;
-    for (int i = 0; i < m_mapObjCount; i++) {
-        unsigned char type = g_MapMng.m_mapObjArray[i].m_mapDataType;
+    mapObjBase = &g_MapMng;
+    for (int i = 0; i < m_mapObjCount; mapObjBase = (CMapMng*)((CMapObj*)mapObjBase + 1), i++) {
+        unsigned char type = mapObjBase->m_mapObjArray[0].m_mapDataType;
         if (type == 2 || type == 3) {
-            CMapHit* hit = static_cast<CMapHit*>(g_MapMng.m_mapObjArray[i].m_mapData);
+            CMapHit* hit = static_cast<CMapHit*>(mapObjBase->m_mapObjArray[0].m_mapData);
             int hitIndex = hit - mapHitArray;
             if (hitIndex >= m_mapHitCount) {
                 if (static_cast<unsigned int>(System.m_execParam) >= 1) {
                     System.Printf(const_cast<char*>(s_read_mid_mesh_count_error));
                 }
-                g_MapMng.m_mapObjArray[i].m_mapData = 0;
+                mapObjBase->m_mapObjArray[0].m_mapData = 0;
             }
         }
     }

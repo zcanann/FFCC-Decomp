@@ -9460,9 +9460,29 @@ void CMenuPcs::SetMcWinInfo(int x, int y)
 void CMenuPcs::DrawMcWin(short state, short kind)
 {
 	int i;
-
-	float topScale;
+	float left;
+	float cx;
+	float x;
+	float y;
+	float top;
+	float step;
+	float cy;
+	float height;
+	float width;
+	float w;
+	float y1;
+	double innerH;
+	float edgeY;
+	float edgeX;
+	float innerWf;
+	float innerHf;
+	float x1;
 	double innerW;
+	float y0;
+	float h;
+	float x0;
+	float innerX;
+
 	if (state >= 0 && m_menuWindowInfo->state != state) {
 		m_menuWindowInfo->state = state;
 	}
@@ -9471,20 +9491,16 @@ void CMenuPcs::DrawMcWin(short state, short kind)
 		return;
 	}
 
-	float left = static_cast<float>(m_menuWindowInfo->x) + static_cast<float>(static_cast<double>(m_menuWindowInfo->width) / 2.0);
-	float top = static_cast<float>(m_menuWindowInfo->y) + static_cast<float>(static_cast<double>(m_menuWindowInfo->height) / 2.0);
-	float height;
-	float width;
+	cx = static_cast<float>(m_menuWindowInfo->x) + static_cast<float>(static_cast<double>(m_menuWindowInfo->width) / 2.0);
+	cy = static_cast<float>(m_menuWindowInfo->y) + static_cast<float>(static_cast<double>(m_menuWindowInfo->height) / 2.0);
 
 	if (m_menuWindowInfo->state != 1) {
-		float leftScale = (left - m_menuWindowInfo->x - 32.0f) / kMcWindowFrames;
-		leftScale *= m_menuWindowInfo->frame;
-		topScale = (top - m_menuWindowInfo->y - 32.0f) / kMcWindowFrames;
-		topScale *= m_menuWindowInfo->frame;
-		width = static_cast<float>(2.0 * static_cast<double>(32.0f + leftScale));
-		left = (left - 32.0f) - leftScale;
-		height = static_cast<float>(2.0 * static_cast<double>(32.0f + topScale));
-		top = (top - 32.0f) - topScale;
+		step = (cx - m_menuWindowInfo->x - 32.0f) / kMcWindowFrames;
+		left = (cx - 32.0f) - step * m_menuWindowInfo->frame;
+		width = static_cast<float>(2.0 * static_cast<double>(32.0f + step * m_menuWindowInfo->frame));
+		step = (cy - m_menuWindowInfo->y - 32.0f) / kMcWindowFrames;
+		top = (cy - 32.0f) - step * m_menuWindowInfo->frame;
+		height = static_cast<float>(2.0 * static_cast<double>(32.0f + step * m_menuWindowInfo->frame));
 	} else {
 		left = static_cast<float>(m_menuWindowInfo->x);
 		top = static_cast<float>(m_menuWindowInfo->y);
@@ -9497,13 +9513,12 @@ void CMenuPcs::DrawMcWin(short state, short kind)
 	int widthPx = static_cast<int>(static_cast<double>(width) - DOUBLE_80331420);
 	int heightPx = static_cast<int>(static_cast<double>(height) - DOUBLE_80331420);
 
-	float x0 = static_cast<float>(leftPx);
-	float y0 = static_cast<float>(topPx);
-	float w = static_cast<float>(widthPx);
-	float h = static_cast<float>(heightPx);
+	x0 = static_cast<float>(leftPx);
+	y0 = static_cast<float>(topPx);
+	w = static_cast<float>(widthPx);
+	h = static_cast<float>(heightPx);
 
 	MenuPcs.SetAttrFmt(static_cast<CMenuPcs::FMT>(0));
-	float innerX;
 	GXColor color;
 	color.r = 0xFF;
 	color.g = 0xFF;
@@ -9511,19 +9526,17 @@ void CMenuPcs::DrawMcWin(short state, short kind)
 	color.a = 0xFF;
 	GXSetChanMatColor(static_cast<GXChannelID>(4), color);
 	MenuPcs.SetTexture(static_cast<CMenuPcs::TEX>((kind != 0) ? kAltWindowTextureBase : kMcWindowTextureBase));
-	float x1 = x0 + w - 32.0f;
-	float y1 = y0 + h - 32.0f;
+	x1 = x0 + w - 32.0f;
+	y1 = y0 + h - 32.0f;
 	unsigned long uvFlag;
 	for (i = 0; i < 4; i++) {
 		uvFlag = 0;
-		float x;
-		if ((i & 1) == 0) {
-			x = x0;
-		} else {
+		if ((i & 1) != 0) {
 			uvFlag |= 8;
 			x = x1;
+		} else {
+			x = x0;
 		}
-		float y;
 		if ((i & 2) != 0) {
 			uvFlag |= 4;
 			y = y1;
@@ -9534,36 +9547,34 @@ void CMenuPcs::DrawMcWin(short state, short kind)
 	}
 
 	MenuPcs.SetTexture(static_cast<CMenuPcs::TEX>((kind != 0) ? kAltWindowTextureBase + 2 : kMcWindowTextureBase + 1));
-	innerX = 32.0f + x0;
+	edgeX = innerX = 32.0f + x0;
+	edgeY = y0;
 	innerW = static_cast<double>(w) - 64.0;
-	float yy = y0;
-	float innerWf = static_cast<float>(innerW);
-	float innerHf;
+	innerWf = static_cast<float>(innerW);
 	for (i = 0; i < 2; i++) {
 		uvFlag = 0;
 		if (i != 0) {
-			yy = y1;
+			edgeY = y1;
 			uvFlag |= 4;
 		}
-		MenuPcs.DrawRect(uvFlag, innerX, yy, innerWf, 32.0f, FLOAT_803313dc, FLOAT_803313dc, FLOAT_803313e8, FLOAT_803313e8, FLOAT_803313dc);
+		MenuPcs.DrawRect(uvFlag, edgeX, edgeY, innerWf, 32.0f, FLOAT_803313dc, FLOAT_803313dc, FLOAT_803313e8, FLOAT_803313e8, FLOAT_803313dc);
 	}
 
 	MenuPcs.SetTexture(static_cast<CMenuPcs::TEX>((kind != 0) ? kAltWindowTextureBase + 1 : kMcWindowTextureBase + 2));
-	float innerY = 32.0f + y0;
-	double innerH = static_cast<double>(h) - 64.0;
+	edgeY = 32.0f + y0;
+	innerH = static_cast<double>(h) - 64.0;
 	innerHf = static_cast<float>(innerH);
-	float xx = x0;
 	for (i = 0; i < 2; i++) {
 		uvFlag = 0;
 		if (i != 0) {
-			xx = x1;
+			x0 = x1;
 			uvFlag |= 8;
 		}
-		MenuPcs.DrawRect(uvFlag, xx, innerY, 32.0f, innerHf, FLOAT_803313dc, FLOAT_803313dc, FLOAT_803313e8, FLOAT_803313e8, FLOAT_803313dc);
+		MenuPcs.DrawRect(uvFlag, x0, edgeY, 32.0f, innerHf, FLOAT_803313dc, FLOAT_803313dc, FLOAT_803313e8, FLOAT_803313e8, FLOAT_803313dc);
 	}
 
 	MenuPcs.SetTexture(static_cast<CMenuPcs::TEX>((kind != 0) ? kAltWindowTextureBase + 3 : kMcWindowTextureBase + 3));
-	MenuPcs.DrawRect(uvFlag, innerX, innerY, static_cast<float>(innerW), static_cast<float>(innerH), FLOAT_803313dc, FLOAT_803313dc, FLOAT_803313e8, FLOAT_803313e8, FLOAT_803313dc);
+	MenuPcs.DrawRect(uvFlag, innerX, 32.0f + y0, static_cast<float>(innerW), static_cast<float>(innerH), FLOAT_803313dc, FLOAT_803313dc, FLOAT_803313e8, FLOAT_803313e8, FLOAT_803313dc);
 
 	if (m_menuWindowInfo->state == 0) {
 		m_menuWindowInfo->frame++;
